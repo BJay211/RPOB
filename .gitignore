@@ -14,5 +14,6 @@ coverage/
 *.log
 uploads/
 storage/
+.vercel/
 backend/backups/
 .DS_Store

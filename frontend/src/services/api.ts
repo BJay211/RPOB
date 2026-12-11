@@ -1,6 +1,6 @@
 // Vite proxies /api to FastAPI in development. Set VITE_API_URL to an absolute
 // API base URL when deploying frontend and backend separately.
-const API = import.meta.env.VITE_API_URL ?? '/api/v1'
+const API = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '')
 export const API_BASE = API
 
 export type SessionUser = { id: number; username: string; full_name: string; role: string }
@@ -14,12 +14,12 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
   try {
     response = await fetch(`${API}${path}`, { ...options, headers })
   } catch {
-    throw new Error('Cannot reach the backend. Keep the backend server window running and try again.')
+    throw new Error('Cannot reach the backend. Check the API URL and backend deployment, then try again.')
   }
   if (!response.ok) {
     const error = await response.json().catch(() => ({
       detail: response.status >= 500
-        ? 'Backend service unavailable. Make sure the backend server window is running.'
+        ? 'Backend service unavailable. Check the backend deployment logs.'
         : 'Request failed',
     }))
     throw new Error(error.detail ?? `Request failed (${response.status})`)

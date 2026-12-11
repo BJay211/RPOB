@@ -31,7 +31,22 @@ RPOB/                         Project root
 
 The frontend development server proxies `/api` requests to FastAPI at `127.0.0.1:8000`, so the browser registration/login requests use the same origin and avoid local CORS mismatches. Keep both service windows open while using the app.
 
-For PostgreSQL instead, use `powershell -ExecutionPolicy Bypass -File .\start-dev.ps1 -UsePostgres` with Docker Desktop installed and running. Set a fresh `SECRET_KEY` in `.env` before any shared or production use. Set `VITE_API_URL` if the API is hosted elsewhere; default is `http://localhost:8000/api/v1`.
+For PostgreSQL instead, use `powershell -ExecutionPolicy Bypass -File .\start-dev.ps1 -UsePostgres` with Docker Desktop installed and running. Set a fresh `SECRET_KEY` in `.env` before any shared or production use. In development, the frontend uses `/api/v1` through the Vite proxy; set `VITE_API_URL` to the full API base URL when frontend and backend are deployed separately.
+
+## Deploy frontend and backend separately on Vercel
+
+Create two Vercel projects connected to this repository. Set the Frontend project's **Root Directory** to `frontend` and the Backend project's **Root Directory** to `backend`. The backend exposes the FastAPI app from `app.main:app`; Vercel uses Python 3.12 as pinned in `backend/.python-version`.
+
+Set `VITE_API_URL` in the Frontend project's Production (and Preview, if used) environment to the backend's full API base URL, for example `https://your-backend.vercel.app/api/v1`, then redeploy the frontend. A template is in `frontend/.env.example`.
+
+Set these Backend project environment variables before deploying:
+
+- `APP_ENV=production`
+- `DATABASE_URL` to a reachable managed PostgreSQL database (Vercel's local filesystem and SQLite are not durable across serverless invocations)
+- `SECRET_KEY` to a unique, long random value
+- `FRONTEND_ORIGINS` to the exact frontend origin(s), comma-separated (for example `https://your-frontend.vercel.app`)
+
+Apply database migrations against that production database with `cd backend; alembic upgrade head` from an environment that has the production `DATABASE_URL` before using registration. Never put production credentials in `.env.example`, source control, or frontend variables. Local file uploads are not durable on Vercel; use persistent object storage before relying on uploaded result documents in production.
 
 The sign-in page links to Teacher and Principal registration pages. Teacher signup creates one generic active **Teacher** account immediately, with no class/subject assignments until Principal/Admin assigns them. Class-teacher responsibility is assigned to a class/arm; subject-teacher responsibility is assigned separately per subject offering, so one teacher can hold both responsibilities and multiple subject offerings. Principal signup asks for name, email, username, and password and activates immediately. The initial Admin is provisioned once through the startup script; public admin signup is not exposed. Principal/Admin have school-management, teacher-assignment, and account-deactivation permissions. Deleting an account deactivates access while retaining academic history. After sign-in, accounts are routed to `/admin`, `/principal`, or `/teacher` based on role.
 
