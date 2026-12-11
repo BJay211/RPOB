@@ -35,16 +35,15 @@ For PostgreSQL instead, use `powershell -ExecutionPolicy Bypass -File .\start-de
 
 ## Deploy frontend and backend separately on Vercel
 
-Create two Vercel projects connected to this repository. Set the Frontend project's **Root Directory** to `frontend` and the Backend project's **Root Directory** to `backend`. The backend exposes the FastAPI app from `app.main:app`; Vercel uses Python 3.12 as pinned in `backend/.python-version`.
+Create two Vercel projects connected to this repository. Set the Frontend project's **Root Directory** to `frontend` and the Backend project's **Root Directory** to `backend`. The frontend's `vercel.json` proxies `/api/v1/*` to `https://rpob.vercel.app/api/v1/*` and routes browser URLs back to the SPA, so registration pages work when loaded directly. The backend exposes the FastAPI app from `app.main:app`; Vercel uses Python 3.12 as pinned in `backend/.python-version`.
 
-Set `VITE_API_URL` in the Frontend project's Production (and Preview, if used) environment to the backend's full API base URL, for example `https://your-backend.vercel.app/api/v1`, then redeploy the frontend. A template is in `frontend/.env.example`.
+The frontend uses the same `/api/v1` path in development and production. For another backend deployment, update the API rewrite destination in `frontend/vercel.json` and redeploy the frontend.
 
 Set these Backend project environment variables before deploying:
 
 - `APP_ENV=production`
 - `DATABASE_URL` to a reachable managed PostgreSQL database (Vercel's local filesystem and SQLite are not durable across serverless invocations)
 - `SECRET_KEY` to a unique, long random value
-- `FRONTEND_ORIGINS` to the exact frontend origin(s), comma-separated (for example `https://your-frontend.vercel.app`)
 
 Apply database migrations against that production database with `cd backend; alembic upgrade head` from an environment that has the production `DATABASE_URL` before using registration. Never put production credentials in `.env.example`, source control, or frontend variables. Local file uploads are not durable on Vercel; use persistent object storage before relying on uploaded result documents in production.
 

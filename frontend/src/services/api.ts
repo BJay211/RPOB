@@ -1,6 +1,5 @@
-// Vite proxies /api to FastAPI in development. Set VITE_API_URL to an absolute
-// API base URL when deploying frontend and backend separately.
-const API = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '')
+// Vite and Vercel both proxy /api/v1 to the backend.
+const API = '/api/v1'
 export const API_BASE = API
 
 export type SessionUser = { id: number; username: string; full_name: string; role: string }
