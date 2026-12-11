@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { request } from '../services/api'
+import { PasswordInput } from '../ui/PasswordInput'
 
 type RegisterRole = 'principal'
 type RegistrationClass = { id: number; name: string; arm: string; subjects: { id: number; name: string }[] }
@@ -73,7 +74,7 @@ export function RegistrationPage({ role }: { role: RegisterRole | 'teacher' }) {
       <label>Full name<input name="full_name" autoComplete="name" minLength={2} required /></label>
       <label>Username<input name="username" autoComplete="username" minLength={3} required /></label>
       <label>Gmail / email address<input name="email" type="email" autoComplete="email" placeholder="name@gmail.com" required /></label>
-      <label>Password (at least 12 characters)<input name="password" type="password" autoComplete="new-password" minLength={12} required /></label>
+      <label>Password (at least 12 characters)<PasswordInput name="password" autoComplete="new-password" minLength={12} required /></label>
       {role === 'teacher' && <fieldset className="assignment-picker"><legend>Your classes and subjects (optional)</legend>
         <p className="muted">Select an existing class or create a new class/arm. Enter the subjects you teach for each class; shared subjects such as Biology are only created once, even when offered to several levels.</p>
         {assignmentChoices.map((choice, index) => <div className="assignment-class" key={index}>
